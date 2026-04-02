@@ -12,7 +12,7 @@
 [![ChromaDB](https://img.shields.io/badge/ChromaDB-Vector_DB-FF6B35?style=flat-square)](https://www.trychroma.com)
 [![Gemini](https://img.shields.io/badge/Gemini-Multimodal_Embeddings-4285F4?style=flat-square&logo=google&logoColor=white)](https://ai.google.dev)
 
-*Built by [Hardhik Potharaju](https://www.linkedin.com/in/hardhikp/) · Product Manager @ Adobe*
+*Built by [Hardhik Potharaju](https://www.linkedin.com/in/hardhikp/) · Senior Product Manager @ Adobe*
 
 </div>
 
@@ -28,7 +28,158 @@ Instead of manually scrubbing footage or relying on metadata tags, you simply de
 
 No keyword matching. No tags. Pure semantic understanding powered by multimodal AI embeddings.
 
-**Built to demonstrate:** Applied AI product thinking, full-stack ML system design, and end-to-end RAG architecture — from raw video to natural language search.
+---
+
+## ⚡ Quick Start (For Technical Users)
+
+> **Prerequisites:** Python 3.10+, Node.js 18+, FFmpeg, free Gemini API key
+
+```bash
+# 1. Clone
+git clone https://github.com/kihdrah/pawsearch.git
+cd pawsearch
+
+# 2. Backend
+cd backend
+python3 -m venv venv && source venv/bin/activate
+pip install -r requirements.txt
+cp .env.example .env          # then open .env and paste your API key
+
+# 3. Frontend (new terminal tab)
+cd ../frontend
+npm install
+
+# 4. Run both
+# Terminal 1:  cd backend && source venv/bin/activate && uvicorn main:app --reload --port 8080
+# Terminal 2:  cd frontend && npm run dev
+
+# Open: http://localhost:5173
+```
+
+**→ Jump to [Getting Your API Key](#getting-your-api-key-free-2-minutes) if you need one.**
+
+---
+
+## Getting Your API Key (Free — 2 Minutes)
+
+PawSearch uses Google's Gemini AI to understand your videos. The API is **completely free** for personal use.
+
+1. Go to **[aistudio.google.com](https://aistudio.google.com/)** ← click this
+2. Sign in with any Google account
+3. Click **"Get API Key"** → **"Create API key"**
+4. Copy the key (starts with `AIza...`)
+5. Open the file `backend/.env` in any text editor
+6. Replace `your_gemini_api_key_here` with the key you copied
+7. Save the file
+
+That's it. The key is free, gives you generous usage limits, and stays only on your computer.
+
+> **Privacy note:** Your API key and your videos never leave your machine. PawSearch runs entirely locally.
+
+---
+
+## Full Setup Guide
+
+### What You Need (Install Once)
+
+| Tool | What it does | Install |
+|---|---|---|
+| **Python 3.10+** | Runs the AI backend | [python.org/downloads](https://www.python.org/downloads/) |
+| **Node.js 18+** | Runs the web interface | [nodejs.org](https://nodejs.org/) |
+| **FFmpeg** | Splits videos into clips | Mac: `brew install ffmpeg` · Windows: [ffmpeg.org](https://ffmpeg.org/download.html) |
+| **Gemini API Key** | Powers the AI understanding | [aistudio.google.com](https://aistudio.google.com/) — free |
+
+> **On Windows?** Replace `source venv/bin/activate` with `venv\Scripts\activate` in all commands below.
+
+---
+
+### Step 1 — Clone the Repository
+
+```bash
+git clone https://github.com/kihdrah/pawsearch.git
+cd pawsearch
+```
+
+### Step 2 — Set Up the Backend
+
+```bash
+cd backend
+
+# Create a Python environment (keeps dependencies isolated)
+python3 -m venv venv
+source venv/bin/activate        # Windows: venv\Scripts\activate
+
+# Install all required packages
+pip install -r requirements.txt
+
+# Set up your API key
+cp .env.example .env
+```
+
+Now open the `.env` file (it's inside the `backend` folder) in any text editor and change:
+```
+GEMINI_API_KEY=your_gemini_api_key_here
+```
+to your actual key:
+```
+GEMINI_API_KEY=AIzaSy...your_real_key_here
+```
+
+### Step 3 — Set Up the Frontend
+
+```bash
+cd ../frontend
+npm install
+```
+
+### Step 4 — Run the Application
+
+You need **two terminal windows open at the same time**.
+
+**Terminal 1 — AI Backend:**
+```bash
+cd backend
+source venv/bin/activate        # Windows: venv\Scripts\activate
+uvicorn main:app --reload --port 8080
+```
+You'll see: `Uvicorn running on http://127.0.0.1:8080` ✅
+
+**Terminal 2 — Web Interface:**
+```bash
+cd frontend
+npm run dev
+```
+You'll see: `Local: http://localhost:5173` ✅
+
+Open **[http://localhost:5173](http://localhost:5173)** in your browser.
+
+---
+
+## How to Use PawSearch
+
+### Step 1 — Upload a Video
+Drag and drop any `.mp4` file into the upload area. Home security footage, phone recordings, anything works.
+
+### Step 2 — Index Your Videos
+Click **"Index My Videos"**. The system will:
+1. Split the video into 90-second clips (FFmpeg)
+2. AI "watches" each clip and converts it into a searchable vector (Gemini Embeddings)
+3. AI generates a text description of each clip (Gemini Vision)
+4. Stores everything locally in a vector database (ChromaDB)
+
+*First run takes 1–3 minutes per video. Progress is shown on screen.*
+
+### Step 3 — Search in Plain English
+Type what you're looking for — like you'd describe it to a friend:
+- `"orange cat sitting near the bowl"`
+- `"cat walking toward the door"`
+- `"cat yawning or stretching"`
+
+Results appear ranked by match relevance with:
+- **Match tier**: BEST / STRONG / LIKELY / POSSIBLE
+- **AI Scene Analysis**: what the AI saw in that clip
+- **Inline video player**: watch the exact moment
+- **Match Explanation**: why the AI matched this clip to your query
 
 ---
 
@@ -47,13 +198,16 @@ No keyword matching. No tags. Pure semantic understanding powered by multimodal 
 │  🧠 Gemini Multimodal Embedding ──► High-dimensional vector        │
 │       │                                                             │
 │       ▼                                                             │
+│  👁️  Gemini Vision Captioning ──► "Orange cat near food bowl"     │
+│       │                                                             │
+│       ▼                                                             │
 │  🗄️  ChromaDB Vector Store ──────► Persisted locally               │
 └─────────────────────────────────────────────────────────────────────┘
                                 │
                                 │  SEARCH PIPELINE
                                 ▼
 ┌─────────────────────────────────────────────────────────────────────┐
-│  💬 Natural Language Query                                          │
+│  💬 Natural Language Query ("cat eating from bowl")                 │
 │       │                                                             │
 │       ▼                                                             │
 │  🧠 Gemini Text Embedding ────► Query vector                       │
@@ -70,10 +224,11 @@ No keyword matching. No tags. Pure semantic understanding powered by multimodal 
 
 | Decision | Rationale |
 |---|---|
-| **90-second chunk size** | Balances temporal precision with embedding cost. Under 60s loses action context; over 120s dilutes match specificity. |
-| **Local-first architecture** | All video data stays on-device. No cloud egress costs, full privacy by default, offline capable. |
-| **RAG over fine-tuning** | Zero labelled training data required. Generalizes to any new video library instantly without retraining. |
-| **Cosine similarity** | Directionally measures semantic alignment regardless of vector magnitude — ideal for embedding space search. |
+| **90-second chunk size** | Balances precision with embedding cost. Under 60s loses action context; over 120s dilutes match specificity. |
+| **Local-first architecture** | All video data stays on-device. No cloud costs, full privacy, works offline. |
+| **RAG over fine-tuning** | Zero labelled training data required. Generalizes to any video library instantly without retraining. |
+| **Cosine similarity** | Measures semantic alignment regardless of vector magnitude — ideal for embedding space retrieval. |
+| **Captions at ingest time** | One-time cost per clip. Users see AI descriptions instantly in results with no extra wait. |
 
 ---
 
@@ -83,143 +238,32 @@ No keyword matching. No tags. Pure semantic understanding powered by multimodal 
 |---|---|
 | Frontend | React 18, Vite, TailwindCSS |
 | Backend API | FastAPI (Python 3.10+) |
-| AI Embeddings | Google Gemini Embedding API (`gemini-embedding-2-preview`) |
-| AI Vision | Google Gemini Vision (`gemini-flash-lite-latest`) |
+| AI Embeddings | Google Gemini Embedding API |
+| AI Vision / LLM | Google Gemini Flash Lite |
 | Vector Database | ChromaDB (local persistent) |
 | Video Processing | FFmpeg |
 
 ---
 
-## Getting Started
+## Troubleshooting
 
-### Prerequisites
+**"ffmpeg: command not found"**
+- Mac: run `brew install ffmpeg` (requires [Homebrew](https://brew.sh))
+- Windows: download from [ffmpeg.org](https://ffmpeg.org/download.html) and add to PATH
 
-Make sure you have the following installed:
+**"ModuleNotFoundError"**
+- Make sure you activated the virtual environment: `source venv/bin/activate`
+- Then re-run `pip install -r requirements.txt`
 
-- **Python 3.10+** — [python.org/downloads](https://www.python.org/downloads/)
-- **Node.js 18+** — [nodejs.org](https://nodejs.org/)
-- **FFmpeg** — Install via Homebrew: `brew install ffmpeg`
-- **Google Gemini API Key** — Get one free at [aistudio.google.com](https://aistudio.google.com/)
+**"API key not valid"**
+- Double-check the key in `backend/.env` — no extra spaces or quotes
+- Make sure you generated the key at [aistudio.google.com](https://aistudio.google.com/) (not Google Cloud Console)
 
----
+**"Search bar is locked / grey"**
+- You need to upload AND index a video first. The search bar unlocks automatically after indexing completes.
 
-### 1. Clone the Repository
-
-```bash
-git clone https://github.com/kihdrah/pawsearch.git
-cd pawsearch
-```
-
-### 2. Set Up the Backend
-
-```bash
-cd pawsearch/backend
-
-# Create and activate a Python virtual environment
-python3 -m venv venv
-source venv/bin/activate          # macOS/Linux
-# venv\Scripts\activate           # Windows
-
-# Install Python dependencies
-pip install -r requirements.txt
-
-# Configure your Gemini API key
-cp .env.example .env
-# Open .env and replace 'your_gemini_api_key_here' with your actual key
-```
-
-### 3. Set Up the Frontend
-
-```bash
-cd pawsearch/frontend
-npm install
-```
-
-### 4. Run the Application
-
-**Terminal 1 — Start the backend:**
-```bash
-cd pawsearch/backend
-source venv/bin/activate
-uvicorn main:app --reload --port 8080
-```
-
-**Terminal 2 — Start the frontend:**
-```bash
-cd pawsearch/frontend
-npm run dev
-```
-
-Open [http://localhost:5173](http://localhost:5173) in your browser.
-
----
-
-## Usage
-
-### Step 1: Upload a Video
-Drag and drop an `.mp4` file into the upload zone.
-
-### Step 2: Index Your Videos
-Click **"Index My Videos"** — the system will:
-1. Chunk the video into 90-second clips (FFmpeg)
-2. Generate a multimodal embedding for each clip (Gemini)
-3. Generate an AI scene description per clip (Gemini Vision)
-4. Store everything in the local vector database (ChromaDB)
-
-*This takes 1–2 minutes per video on the first run.*
-
-### Step 3: Search
-Type a natural language description of what you're looking for. Results are ranked by cosine similarity and annotated with:
-- **Match tier** (BEST / STRONG / LIKELY / POSSIBLE)
-- **AI Scene Analysis** — what the AI saw in the clip
-- **Match Explanation** — why the AI matched this clip to your query
-
----
-
-## Project Structure
-
-```
-pawsearch/
-├── backend/
-│   ├── main.py          # FastAPI app & API endpoints
-│   ├── ingest.py        # Video chunking, embedding, captioning pipeline
-│   ├── search.py        # Vector similarity search
-│   ├── requirements.txt # Python dependencies
-│   └── .env.example     # Environment variable template
-│
-├── frontend/
-│   ├── src/
-│   │   ├── App.jsx                    # Main app + search state
-│   │   └── components/
-│   │       ├── ResultCard.jsx         # YouTube-style result card
-│   │       ├── Uploader.jsx           # Drag & drop video upload
-│   │       ├── SearchBar.jsx          # Search input
-│   │       ├── StatusPanel.jsx        # Ingestion progress + purge
-│   │       ├── AboutModal.jsx         # How It Works modal
-│   │       └── TutorialBlock.jsx      # Tutorial mode explainers
-│   ├── public/logo.png
-│   └── package.json
-│
-└── data/                # Auto-created on first run (gitignored)
-    ├── videos/          # Uploaded source videos
-    ├── chunks/          # 90-second video clips
-    ├── archive/         # Processed source videos
-    └── chroma_db/       # Local vector database
-```
-
----
-
-## What "Multimodal RAG" Means
-
-Traditional search engines match keywords. PawSearch uses **Retrieval-Augmented Generation (RAG)** applied to video:
-
-1. **Retrieval** — The AI embedding model "watches" each video clip and converts what it sees into a mathematical vector. When you search, your query becomes a vector too. The system finds clips whose vectors are geometrically closest to your query vector.
-
-2. **Augmented** — Retrieved clips are augmented with contextual metadata: AI scene descriptions, timestamps, and similarity scores.
-
-3. **Generation** — A language model generates a human-readable explanation of *why* the retrieved clip matched your search intent.
-
-This is the same architectural pattern used in enterprise AI products like Google's NotebookLM, GitHub Copilot, and Adobe Firefly's asset search — applied to personal video.
+**Explanation says "timed out"**
+- This is a free-tier API rate limit. Click **RETRY** — it will work on the second attempt.
 
 ---
 
@@ -227,18 +271,18 @@ This is the same architectural pattern used in enterprise AI products like Googl
 
 - [ ] Sliding window chunking with overlap for better boundary detection
 - [ ] Hybrid search: vector similarity + keyword on AI captions
-- [ ] Sub-clip timestamp precision (pinpoint seconds, not 90s windows)
-- [ ] Auto-ingest file watcher (agentic pipeline)
-- [ ] Multi-collection support for video library namespacing
-- [ ] Cloud deployment guide (Railway + Vercel)
+- [ ] Sub-clip timestamp precision (pinpoint the exact second)
+- [ ] Auto-ingest file watcher (agentic pipeline — no manual trigger needed)
+- [ ] Cloud deployment (Railway + Vercel) for hosted demo
+- [ ] Multi-collection support for separate video libraries
 
 ---
 
 ## About
 
-Built by **[Hardhik Potharaju](https://www.linkedin.com/in/hardhikp/)** — Product Manager at Adobe with a focus on AI/ML products.
+Built by **[Hardhik Potharaju](https://www.linkedin.com/in/hardhikp/)** — Senior Product Manager at Adobe with a focus on AI/ML product development.
 
-This project was built to go beyond strategy and roadmaps into hands-on understanding of the AI stack that powers modern intelligent products. Every architectural decision in this codebase reflects product thinking: *why* this technology, *what tradeoffs* were made, and *how* a user experiences the underlying AI.
+This project was built to go beyond strategy and roadmaps into hands-on understanding of the full AI engineering stack — from raw video to natural language retrieval. Every architectural decision reflects product thinking: *why* this technology, *what tradeoffs* were made, and *how* a user experiences the underlying AI.
 
 > *"The best AI PMs understand the stack deeply enough to make the right tradeoffs — not just describe the vision."*
 
