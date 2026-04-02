@@ -1,0 +1,32 @@
+@import "tailwindcss";
+
+@theme {
+  --color-surveillance-dark: #020617;
+  --color-surveillance-panel: #0f172a;
+  --color-surveillance-amber: #06b6d4;
+  --color-surveillance-amber-dim: #164e63;
+  --color-surveillance-text: #94a3b8;
+  --color-surveillance-highlight: #f8fafc;
+  --font-mono: "JetBrains Mono", "Fira Code", monospace;
+  --font-sans: "Inter", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-surveillance-dark text-surveillance-text font-sans antialiased m-0 p-0 overscroll-none;
+  }
+}
+
+@layer components {
+  .surveillance-panel {
+    @apply bg-surveillance-panel border border-surveillance-amber-dim rounded-lg shadow-lg overflow-hidden;
+  }
+  
+  .amber-button {
+    @apply bg-surveillance-amber-dim text-surveillance-amber hover:bg-surveillance-amber hover:text-surveillance-dark font-mono uppercase tracking-wider px-4 py-2 rounded transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed;
+  }
+
+  .amber-input {
+    @apply bg-surveillance-dark border border-surveillance-amber-dim text-surveillance-highlight px-4 py-3 rounded outline-none focus:border-surveillance-amber focus:ring-1 focus:ring-surveillance-amber transition-all font-mono;
+  }
+}
